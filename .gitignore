@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.pem
+*.key
+*.log
+.DS_Store
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.ogg
+.pnpm-store/

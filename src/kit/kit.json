@@ -1,0 +1,44 @@
+{
+  "$comment": "Written by @escalay/kit; hashes are of the files as the kit last wrote them.",
+  "source": "@escalay/kit",
+  "version": "1.51.1",
+  "modules": [
+    "core",
+    "guide",
+    "web",
+    "brand",
+    "testing"
+  ],
+  "files": {
+    "brand/README.md": "518a622f5dd9510871744cb1bf8cd44ff543de3e014c3970893752ca0870d5f6",
+    "brand/index.ts": "92992af357d26b61a852bf985bee6dfde8a9e71c6ecdba2bf0d1cca7b6409477",
+    "core/README.md": "b5b5be2838a9ea88210aef66b721f192a2beec63710f779ed21b42591b41288b",
+    "core/api.ts": "206f985a60e92617ee6fbc93b36ed96b5580d87717ec783a5f0874229a4fa814",
+    "core/auth.ts": "da4d23cb3f0efda5b6e3ba4b1a61a73d43da4d9b1b4730dee7832c3edb0ccb85",
+    "core/cache.ts": "151ea1f6d5b03bddbdbbb4b6f41f35699ca36ba30bd7075c2ca2a98f01b6ed97",
+    "core/cli.ts": "7a49995e7450096c4b028fbd40659d9f371cc0e7f0e61a0d1d39735082aab4f8",
+    "core/discovery.ts": "4ed5ffc2ca4510ce3d605bb920dfb3e630d766ca85531209a6fb386e7bb81408",
+    "core/guards.ts": "fd1f61744f4db95e386d4c5d200cf453fac35d0efc5666942f13c442653b26dc",
+    "core/hal.ts": "2818e2ecc5a319c5218b54cc97e2c52f0cfecb02560cdaf9d3b6097f4c4d67d6",
+    "core/hooks.ts": "fe652d57dab44e2792ba937a09730fb8aa69e9cfcf534f18fe8e6f9bfa155a51",
+    "core/ids.ts": "fabd0dc41404fe4bb46c1868eda3d258d176b96fc1214e804a97210bb479679b",
+    "core/jobs.ts": "8ce1e684dedbc206571522e9f2dd32f5a41ae3f80c2493e6125dc675e1a7ffd6",
+    "core/kv.ts": "8c9c3a44c8c8c347499a4b1fff1ccbfd438c2d82e41afc271a5af124b09b82ac",
+    "core/problem.ts": "52b5ec0f72e26b56a2a19306cf5d23a3dccb7736aad0e70e44887e7cc893fb55",
+    "core/wait.ts": "2e198dfa3694f8e53d68711d970c68608de4109cfe31f4e2647a6f3196d2bf4c",
+    "guide/README.md": "1f68e11d4fcfc9eda83ab8b58dcc261006eaede2c043adfa7585fd4064edcc5c",
+    "guide/guide.ts": "1a7954d35b5500323f80578b8996784e683297fb200bfa757bed7c5b1ac50fca",
+    "guide/reference.ts": "1555a7b3e9d74e4129cadbaba206002a2b61bbae2d823c5cff4279c2c10f38fa",
+    "index.ts": "055cef9dfc466c47ab7b5fb9b928f09357c292917640da2b431ebe289195499a",
+    "testing/README.md": "07e95bcf573faa8a429a29bf289baa41ff63a6e5e8b0ff3a667f122d0b1c8dcf",
+    "testing/authenticator.ts": "c5afdb4b42097bf7344a1fb8807fa1c3ab5d68168edea4cbf0eb0042defb1e9f",
+    "testing/cli.ts": "0015e65873c3bf0e8b481aa060f2129f6c4d91e9a8269568fdf616aa85a86716",
+    "testing/examples.ts": "d0c564f9a45b107b765c7ac8ebc8b81ac764c379927c9011789b0de2000ac1ba",
+    "testing/index.ts": "38c9ce52910635e1adafe9787ec6b301eea29ea3f20bed394001673d14c8cc37",
+    "web/README.md": "0987e4f166b82e96dcb369d0b81cd623a435eff4ac275d3b7d360ffbd9f32401",
+    "web/index.ts": "c3055dfe7f51495608441ac61b05448f36954ee956dbc9017b01df085e14421e"
+  },
+  "kept": {
+    "core/api.ts": "5d2edb0e6658918dfafe3c4bea661bd85b909906d6fd066aacea971b23b23721"
+  }
+}

@@ -1,0 +1,5 @@
+minimumReleaseAgeExclude:
+  - '@escalay/kit@1.51.1'
+allowBuilds:
+  esbuild: false
+  vue-demi: false
