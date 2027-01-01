@@ -13,6 +13,7 @@ import {
   TrashIcon,
   XMarkIcon,
 } from '@heroicons/react/16/solid'
+import brand from '../brand/brand.js'
 import type { Language } from './transcription.js'
 import { useTranscription } from './useTranscription.js'
 import { Waveform } from './Waveform.js'
@@ -111,7 +112,7 @@ const App = () => {
   const download = () => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([transcript + '\n'], { type: 'text/plain;charset=utf-8' }))
-    link.download = 'tinyasr-' + new Date().toISOString().slice(0, 19).replaceAll(':', '-') + '.txt'
+    link.download = brand.name + '-' + new Date().toISOString().slice(0, 19).replaceAll(':', '-') + '.txt'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
@@ -122,7 +123,7 @@ const App = () => {
         <div className="frame flex items-center justify-between">
           <a href="/" aria-label="Homepage" className="flex items-center gap-2.5">
             <span className="mark" aria-hidden="true" />
-            <span>TinyASR</span>
+            <span>{brand.title}</span>
           </a>
           <a href="/docs" className="docs-link" target="_blank" rel="noopener">
             API docs

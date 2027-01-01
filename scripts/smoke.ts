@@ -11,10 +11,11 @@ const check = async (path: string, init?: RequestInit) => {
 }
 
 assert.equal((await (await check('/api/health')).json()).status, 'ok')
-assert.match(await (await check('/app/')).text(), /Live transcription/)
+assert.match(await (await check('/app/')).text(), /Live transcription \| TinyASR Stack/)
 assert.match(await (await check('/docs')).text(), /openapi\.json/)
 assert.equal((await (await check('/v1/models/tinyasr')).json()).id, 'tinyasr')
 const spec = await (await check('/openapi.json')).json()
+assert.equal(spec.info.title, 'TinyASR Stack')
 assert.ok(spec.paths['/v1/audio/transcriptions'].post)
 assert.deepEqual(spec.security, [])
 

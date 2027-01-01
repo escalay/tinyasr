@@ -1,7 +1,24 @@
-# Hosting TinyASR
+# Hosting TinyASR Stack
 
 For the local setup, follow the [quick start](../README.md#run-it). The Node app serves the recorder, API and
 Scalar docs on one origin. It sends audio to a separate TinyASR Service process over HTTP.
+
+## Run the prebuilt image
+
+From a checkout, use the image override to pull the web app and gateway from GitHub Container Registry.
+The speech engine and model cache stay the same.
+
+```sh
+docker compose -f compose.yaml -f compose.ghcr.yaml up --pull always --no-build --wait --wait-timeout 360
+```
+
+This uses `ghcr.io/escalay/tinyasr-stack:latest` for Linux AMD64 or ARM64. For repeatable deployments,
+set `TINYASR_IMAGE` to `ghcr.io/escalay/tinyasr-stack@sha256:<index-digest>` from the
+[image release summary](https://github.com/escalay/tinyasr-stack/actions/workflows/image-release.yml).
+Use the same two `-f` arguments for updates and shutdown.
+
+If you renamed an existing checkout, keep the old Compose project name with `COMPOSE_PROJECT_NAME=tinyasr`
+to reuse its containers and model cache. An existing custom project name also works.
 
 ## Configuration
 

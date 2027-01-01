@@ -1,6 +1,7 @@
-# TinyASR
+# TinyASR Stack
 
 This repository contains the recorder and HTTP gateway. Compose runs the speech engine as a separate service.
+Keep the product name in `brand/brand.ts`. The upstream model IDs remain `tinyasr` and `whisper-1`.
 
 - `web/` holds the React UI, Web Audio capture, phrase boundaries and streaming client. Keep provisional results separate from committed text. Stop releases the microphone and drains the last phrase.
 - `src/config.ts` reads deployment settings. Keep local mode on loopback. Access mode must fail closed on missing settings. The browser never receives an engine key.

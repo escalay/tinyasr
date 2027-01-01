@@ -2,7 +2,7 @@
   <img src="brand/icon.svg" width="72" height="72" alt="">
 </p>
 
-<h1 align="center">TinyASR</h1>
+<h1 align="center">TinyASR Stack</h1>
 
 <p align="center">
   Live microphone transcripts and file uploads on your own CPU.<br>
@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/escalay/tinyasr/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/escalay/tinyasr/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/escalay/tinyasr-stack/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/escalay/tinyasr-stack/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-087762"></a>
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tinyasr-dark.png">
-  <img src="docs/tinyasr-light.png" alt="TinyASR showing a finished transcript with recording, upload, copy and download controls" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tinyasr-stack-dark.png">
+  <img src="docs/tinyasr-stack-light.png" alt="TinyASR Stack showing a finished transcript with recording, upload, copy and download controls" width="100%">
 </picture>
 
 Start recording, watch the current phrase take shape, then copy the transcript or download it as a text file.
@@ -30,14 +30,18 @@ an internet connection for the first download and a browser. It runs without a G
 ## Run it
 
 ```sh
-git clone https://github.com/escalay/tinyasr.git
-cd tinyasr
+git clone https://github.com/escalay/tinyasr-stack.git
+cd tinyasr-stack
 docker compose up --build --wait --wait-timeout 360
 ```
 
 Open **[the recorder](http://localhost:8080/app/)** or **[the interactive API reference](http://localhost:8080/docs)**.
 The first start downloads about 103 MB of language and speech detection models in addition to the container images.
 Compose waits for the engine to finish loading them. Later starts reuse the `models` volume.
+
+To skip the local build, see [Run the prebuilt image](docs/hosting.md#run-the-prebuilt-image).
+The [app image](https://github.com/escalay/tinyasr-stack/pkgs/container/tinyasr-stack) includes the recorder,
+API and docs. Compose supplies the speech engine separately.
 
 | Task | Command |
 | --- | --- |

@@ -19,8 +19,8 @@ RUN pnpm typecheck && pnpm test && pnpm build:server
 FROM base AS runtime
 WORKDIR /app
 ENV NODE_ENV=production LISTEN_HOST=0.0.0.0
-LABEL org.opencontainers.image.title="TinyASR" \
-      org.opencontainers.image.source="https://github.com/escalay/tinyasr" \
+LABEL org.opencontainers.image.title="TinyASR Stack" \
+      org.opencontainers.image.source="https://github.com/escalay/tinyasr-stack" \
       org.opencontainers.image.licenses="MIT"
 COPY --from=build /app/package.json ./
 COPY --from=runtime-deps /app/node_modules node_modules

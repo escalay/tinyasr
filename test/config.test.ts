@@ -10,6 +10,20 @@ const localApp = () => {
 }
 
 describe('Standalone setup', () => {
+  it('uses the same product name across the app, reference, manifest and guide', async () => {
+    const { app } = localApp()
+    const base = 'http://localhost:8080'
+    for (const path of ['/app/', '/docs', '/llms.txt']) {
+      const response = await app.request(base + path)
+      expect(await response.text()).toContain('TinyASR Stack')
+    }
+    const manifest = await (await app.request(base + '/site.webmanifest')).json()
+    expect(manifest.name).toBe('TinyASR Stack')
+    const spec = await (await app.request(base + '/openapi.json')).json()
+    expect(spec.info.title).toBe('TinyASR Stack')
+    expect(spec.components.schemas.Recording.properties.model.enum).toEqual(['tinyasr', 'whisper-1'])
+  })
+
   it('opens the recorder and API without a sign-in on loopback', async () => {
     const { app } = localApp()
     for (const host of ['localhost', '127.0.0.1']) {

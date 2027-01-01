@@ -1,4 +1,4 @@
-# Contributing
+# Contributing to TinyASR Stack
 
 Use Node.js 24 and the pnpm version pinned in `package.json`. Install from the lockfile and run the same checks as CI.
 
@@ -31,6 +31,20 @@ docker compose down
 The smoke check tests local mode with one second of generated silence. To verify speech and incremental
 text, pass a short English recording, for example `node scripts/smoke.ts ./voice.wav`.
 It checks the stream without printing the transcript. Keep real recordings out of Git.
+
+## Publish the app image
+
+Maintainers can run the [image release workflow](.github/workflows/image-release.yml) after CI passes on
+`main`.
+
+```sh
+gh workflow run image-release.yml --ref main
+```
+
+The workflow tests the app with the speech engine on native Linux AMD64 and ARM64 runners.
+It publishes one image index under `ghcr.io/escalay/tinyasr-stack:latest` and `sha-<full commit SHA>`.
+The workflow summary includes the digest to pin. On the first release, check the package visibility
+in GitHub and verify that a signed-out client can pull the image. Publishing does not redeploy any host.
 
 ## Change the code
 

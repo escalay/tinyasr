@@ -1,3 +1,3 @@
-# TinyASR
+# TinyASR Stack
 
 @AGENTS.md

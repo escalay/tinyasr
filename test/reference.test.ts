@@ -33,7 +33,7 @@ const recording = () => {
   return data
 }
 
-describe('TinyASR reference', () => {
+describe('TinyASR Stack reference', () => {
   it('keeps the docs, assets and model endpoints private', async () => {
     const app = fixture()
     for (const path of [

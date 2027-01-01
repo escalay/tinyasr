@@ -38,7 +38,7 @@ export const createApp = ({ access, speech, origin, scalar }: Options) => {
     private: true,
     home: 'app',
     address: access ? { header: 'cf-connecting-ip' } : 'socket',
-    auth: { realm: 'tinyasr', keys: new Map(), access, open: access ? [] : ['/*'] },
+    auth: { realm: brand.name, keys: new Map(), access, open: access ? [] : ['/*'] },
     guards: { skip: [speechPath] },
     bodyLimit: 8 * 1024 * 1024,
     tags: [
@@ -48,7 +48,7 @@ export const createApp = ({ access, speech, origin, scalar }: Options) => {
     scalar: {
       cdn: '/assets/scalar-1.89.0.js',
       theme: 'default',
-      pageTitle: 'TinyASR | Speech to text',
+      pageTitle: `${brand.title} | Speech to text`,
       telemetry: false,
       withDefaultFonts: false,
       showDeveloperTools: 'never',
@@ -96,7 +96,7 @@ export const createApp = ({ access, speech, origin, scalar }: Options) => {
     const response = await api.request(origin + '/openapi.json', { headers: c.req.raw.headers })
     if (!response.ok) return response
     const spec = (await response.json()) as OpenApiDoc
-    return c.text('# TinyASR\n\n' + intro + '\n\n' + endpointsMarkdown(spec) + '\n')
+    return c.text(`# ${brand.title}\n\n${intro}\n\n${endpointsMarkdown(spec)}\n`)
   })
   registerSpeech(api, speech)
   if (!serveFrontDoor(api, { dir: 'dist/site', private: true }))
@@ -113,7 +113,7 @@ export const createApp = ({ access, speech, origin, scalar }: Options) => {
     c.req.raw.headers.set('x-forwarded-proto', target.protocol.slice(0, -1))
     const source = c.req.header('origin')
     if (c.req.method === 'POST' && ((source !== undefined && source !== target.origin) || (access && !source)))
-      return problemResponse(c, 'forbidden', { detail: 'Send the request from the TinyASR site.' })
+      return problemResponse(c, 'forbidden', { detail: `Send the request from the ${brand.title} site.` })
     await next()
     if (c.req.path.startsWith('/v1')) c.header('cache-control', 'private, no-store')
     if (c.req.path.startsWith('/app/')) {

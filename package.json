@@ -1,12 +1,12 @@
 {
-  "name": "@escalay/tinyasr",
+  "name": "@escalay/tinyasr-stack",
   "version": "0.1.0",
   "private": true,
   "description": "Self-hosted speech to text with live microphone drafts, file uploads and an OpenAI-compatible API.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/escalay/tinyasr.git"
+    "url": "git+https://github.com/escalay/tinyasr-stack.git"
   },
   "type": "module",
   "scripts": {

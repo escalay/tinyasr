@@ -1,0 +1,94 @@
+name: Image release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require passing CI at the tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          status=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
+          test "$status" = success || { echo 'Wait for CI on this commit to pass.'; exit 1; }
+
+  build:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Build and test the native app image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:run-$GITHUB_RUN_ID-$ARCH"
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$image" .
+          test "$(docker image inspect "$image" --format '{{.Architecture}}')" = "$ARCH"
+          TINYASR_IMAGE="$image" docker compose -f compose.yaml -f compose.ghcr.yaml up --no-build --wait --wait-timeout 360
+          node scripts/smoke.ts
+      - name: Push the tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "ghcr.io/${GITHUB_REPOSITORY,,}:run-$GITHUB_RUN_ID-$ARCH"
+      - name: Stop the test stack
+        if: always()
+        run: docker compose down
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Publish the multi-platform index and record the digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$image:sha-$GITHUB_SHA" --tag "$image:latest" \
+            "$image:run-$GITHUB_RUN_ID-amd64" "$image:run-$GITHUB_RUN_ID-arm64"
+          docker buildx imagetools inspect "$image:latest" --raw | jq -e '
+            [.manifests[].platform | select(.os=="linux") | .architecture] | unique == ["amd64","arm64"]'
+          digest=$(docker buildx imagetools inspect "$image:sha-$GITHUB_SHA" | awk '/^Digest:/{print $2}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          test "$digest" = "$(docker buildx imagetools inspect "$image:latest" | awk '/^Digest:/{print $2}')"
+          printf '### TinyASR Stack for linux/amd64 and linux/arm64\n\n    %s@%s\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"
