@@ -20,6 +20,9 @@ In another terminal run `pnpm dev`, then open [the recorder](http://localhost:80
 The command builds the browser bundle and starts Node. Restart it after editing the UI.
 For a different engine set `TINYASR_URL` to the HTTP or HTTPS origin and supply `TINYASR_API_KEY` if required.
 
+For Whisper and speaker labels, also run `docker compose run --rm -p 127.0.0.1:9010:9010 worker`
+and export `SPEECH_WORKER_URL=http://127.0.0.1:9010` before starting Node.
+
 ## Test the stack
 
 ```sh
@@ -42,7 +45,8 @@ gh workflow run image-release.yml --ref main
 ```
 
 The workflow tests the app with the speech engine on native Linux AMD64 and ARM64 runners.
-It publishes one image index under `ghcr.io/escalay/tinyasr-stack:latest` and `sha-<full commit SHA>`.
+It publishes the app at `ghcr.io/escalay/tinyasr-stack:latest` and the worker at `worker-latest`.
+The corresponding commit tags are `sha-<full commit SHA>` and `worker-sha-<full commit SHA>`.
 The workflow summary includes the digest to pin. On the first release, check the package visibility
 in GitHub and verify that a signed-out client can pull the image. Publishing does not redeploy any host.
 

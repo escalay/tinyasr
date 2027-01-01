@@ -45,8 +45,8 @@ API and docs. Compose supplies the speech engine separately.
 
 | Task | Command |
 | --- | --- |
-| Check both services | `docker compose ps` |
-| Follow startup | `docker compose logs -f engine app` |
+| Check all three services | `docker compose ps` |
+| Follow startup | `docker compose logs -f engine worker app` |
 | Stop the stack and keep the models | `docker compose down` |
 | Use a different port | `TINYASR_PORT=9090 docker compose up --build --wait` |
 
@@ -56,13 +56,22 @@ API and docs. Compose supplies the speech engine separately.
 2. Click **Start recording** and allow microphone access, or choose **Upload file**. MP3, WAV, M4A, Ogg and WebM are supported.
 3. Click **Stop recording** to finish the last phrase. **Record more** appends to the transcript. Copy or download it before leaving the tab.
 
-The microphone sends a first draft after roughly 1.3 seconds of captured audio, plus network and inference time.
+Choose **TinyASR** for quick results or **Whisper Small** for a second local engine. Enable **Label speakers**
+to group the final text by voice. Speaker numbers apply to one recording. Simultaneous speech and brief
+turns can confuse the labels. See the [benchmark and limitations](docs/benchmark.md).
+
+TinyASR drafts live with either setting. The first request goes out after about one second of captured audio.
 It sends a longer clip as you continue speaking, so earlier words can change. A pause commits the phrase.
 During uninterrupted speech the recorder chooses a quiet boundary every 10–12 seconds.
 
 File uploads use the same endpoint. The server receives the entire file first, then streams recognized segments.
 The **8 MiB request limit** includes the multipart form. Split larger files at pauses. Each request uses one spoken
-language. Speaker labels and translation are outside the scope of this app.
+language. For mixed speech, record each language separately when possible.
+
+After Stop the app rechecks the full recording for up to four minutes to repair phrase boundaries.
+Longer plain TinyASR sessions keep their per-phrase results. Whisper and speaker mode stop automatically
+just before four minutes and accept files up to ten minutes. Speaker labels arrive after analysis finishes.
+The first request can take longer while the worker downloads models. Translation is unsupported.
 
 ## Call the API
 
@@ -99,7 +108,9 @@ Append each `transcript.text.delta` to the current draft. Replace it with the co
 | Language | `language=en`, `ar` or `de`. Omit for automatic detection. |
 | Subtitles | `response_format=srt` or `response_format=vtt` |
 | Word timings | `response_format=verbose_json` and `timestamp_granularities[]=word` |
-| Vocabulary | A short `prompt` or a repeated `keywords[]` field for names and specialist terms |
+| Final engine | `model=whisper-small` runs faster-whisper on CPU. The default UI choice is `tinyasr`. |
+| Speaker labels | `diarize=true` with either engine. Add `num_speakers=2` if known (1–12). Use `verbose_json` for word and segment speaker IDs. |
+| Vocabulary | `prompt` with either engine. Only plain TinyASR supports `keywords[]` and `languages[]`. |
 
 The OpenAI-compatible routes are `POST /v1/audio/transcriptions`, `GET /v1/models` and
 `GET /v1/models/{model_id}`. Both `tinyasr` and `whisper-1` select the same TinyASR engine.
@@ -108,10 +119,8 @@ See [Scalar](http://localhost:8080/docs) for every field or download [OpenAPI](h
 ## Where the audio goes
 
 ```text
-Browser or curl  ──→  app:8080  ──→  engine:9000  ──→  CPU
-                       Hono          TinyASR Service
-                       React         cached models
-                       Scalar
+Browser or curl  ──→  app:8080  ──→  engine:9000  TinyASR
+                         └────────→  worker:9010  Whisper and speaker labels
 ```
 
 Compose publishes the app on `127.0.0.1` only. The engine is reachable on the Compose network.
@@ -120,7 +129,7 @@ The app keeps the transcript in the current tab and has no recording database. T
 upload space is memory-backed. A downloaded transcript is yours to keep.
 
 For remote use, configure HTTPS and authentication first. See [hosting, configuration and troubleshooting](docs/hosting.md)
-for Cloudflare Access, model caching and the two services' settings.
+for Cloudflare Access, model caching and service settings.
 
 ## Development
 
