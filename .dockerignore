@@ -1,0 +1,13 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig*.json
+!brand/
+!src/
+!web/
+!test/
+**/node_modules
+**/.env*
+**/*.pem
+**/*.key

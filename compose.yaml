@@ -1,0 +1,67 @@
+x-service: &service
+  init: true
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+services:
+  app:
+    <<: *service
+    build: .
+    ports:
+      - '127.0.0.1:${TINYASR_PORT:-8080}:8080'
+    depends_on:
+      engine:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${TINYASR_PORT:-8080}}
+      AUTH_MODE: ${AUTH_MODE:-local}
+      ACCESS_TEAM: ${ACCESS_TEAM:-}
+      ACCESS_AUD: ${ACCESS_AUD:-}
+      TINYASR_URL: http://engine:9000
+      TINYASR_API_KEY: ${TINYASR_API_KEY:-}
+    mem_limit: 512m
+    pids_limit: 128
+    stop_grace_period: 30s
+
+  engine:
+    <<: *service
+    image: onerahmet/tinyasr-service:0.1.0@sha256:32e99c903966b3aa0967403609f143fb8e827e4d866a375e5dfebc775afcbb09
+    environment:
+      API_KEY: ${TINYASR_API_KEY:-}
+      ASR_LANGUAGES: en,ar,de
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-4}
+      ASR_BEAM_SIZE: '1'
+      ASR_MAX_LOADED_MODELS: '3'
+      MODEL_IDLE_TIMEOUT: '0'
+      MAX_PENDING_REQUESTS: '4'
+      MAX_UPLOAD_SIZE_MB: '8'
+      MCP_ENABLED: 'false'
+      LOG_LEVEL: WARNING
+    volumes:
+      - models:/root/.cache/tinyasr
+    tmpfs:
+      - /tmp:size=128m,mode=1777,noexec,nosuid,nodev
+    mem_limit: 2g
+    pids_limit: 128
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python3',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=4)",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 5m
+      retries: 5
+
+volumes:
+  models:
