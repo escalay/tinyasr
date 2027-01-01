@@ -4,19 +4,21 @@ import { getModel, listModels, speechPath, transcribe } from './routes.js'
 
 export type SpeechServer = {
   baseUrl: string
+  workerUrl?: string
   key?: string
   send: typeof fetch
 }
 
 export const registerSpeech = (app: OpenAPIHono, server: SpeechServer) => {
-  const request = async (path: string, form?: FormData) => {
+  const whisper = { id: 'whisper-small' as const, object: 'model' as const, created: 0, owned_by: 'faster-whisper' }
+  const request = async (path: string, form?: FormData, origin = server.baseUrl) => {
     const response = await server
-      .send(server.baseUrl + path, {
+      .send(origin + path, {
         method: form ? 'POST' : 'GET',
         headers: server.key ? { authorization: 'Bearer ' + server.key } : {},
         body: form,
         redirect: 'error',
-        signal: AbortSignal.timeout(240_000),
+        signal: AbortSignal.timeout(origin === server.workerUrl ? 600_000 : 240_000),
       })
       .catch(() => undefined)
     if (!response?.ok) {
@@ -43,14 +45,30 @@ export const registerSpeech = (app: OpenAPIHono, server: SpeechServer) => {
   }
   app.openapi(listModels, async (c) => {
     const data = await (await request(listModels.path)).json()
-    return c.json(listModels.responses[200].content['application/json'].schema.parse(data), 200)
+    const models = listModels.responses[200].content['application/json'].schema.parse(data)
+    if (server.workerUrl) models.data.push(whisper)
+    return c.json(models, 200)
   })
   app.openapi(getModel, async (c) => {
+    if (c.req.valid('param').model_id === whisper.id) {
+      if (!server.workerUrl) throw new ProblemError('not_found', { detail: 'Whisper is not configured.' })
+      return c.json(whisper, 200)
+    }
     const data = await (await request('/v1/models/' + c.req.valid('param').model_id)).json()
     return c.json(getModel.responses[200].content['application/json'].schema.parse(data), 200)
   })
   app.openapi(transcribe, async (c) => {
     const form = await c.req.formData()
+    const labels = form.get('diarize') === 'true'
+    if (!labels && form.has('num_speakers'))
+      throw new ProblemError('bad_request', { detail: 'Set diarize=true with num_speakers.' })
+    if (labels || form.get('model') === whisper.id) {
+      if (!server.workerUrl)
+        throw new ProblemError('unavailable', { detail: 'Configure the speech worker for Whisper or speaker labels.' })
+      if (form.has('languages[]') || form.has('keywords[]'))
+        throw new ProblemError('bad_request', { detail: 'Use language and prompt for the speech worker.' })
+      return request(speechPath, form, server.workerUrl)
+    }
     return request(speechPath, form)
   })
 }

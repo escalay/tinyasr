@@ -1,0 +1,8 @@
+fastapi==0.121.3
+uvicorn==0.38.0
+python-multipart==0.0.22
+tinyasr-speakers==0.1.0
+tinyasr-kit==0.1.0
+faster-whisper==1.2.1
+ctranslate2==4.9.5
+sherpa-onnx==2.0.4

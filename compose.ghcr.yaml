@@ -1,3 +1,5 @@
 services:
+  worker:
+    image: ${SPEECH_WORKER_IMAGE:-ghcr.io/escalay/tinyasr-stack:worker-latest}
   app:
     image: ${TINYASR_IMAGE:-ghcr.io/escalay/tinyasr-stack:latest}

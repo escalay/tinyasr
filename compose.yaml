@@ -17,6 +17,8 @@ services:
     ports:
       - '127.0.0.1:${TINYASR_PORT:-8080}:8080'
     depends_on:
+      worker:
+        condition: service_healthy
       engine:
         condition: service_healthy
     environment:
@@ -25,10 +27,24 @@ services:
       ACCESS_TEAM: ${ACCESS_TEAM:-}
       ACCESS_AUD: ${ACCESS_AUD:-}
       TINYASR_URL: http://engine:9000
+      SPEECH_WORKER_URL: http://worker:9010
       TINYASR_API_KEY: ${TINYASR_API_KEY:-}
     mem_limit: 512m
     pids_limit: 128
     stop_grace_period: 30s
+
+  worker:
+    <<: *service
+    build: ./worker
+    environment:
+      API_KEY: ${TINYASR_API_KEY:-}
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-3}
+    volumes:
+      - speech-cache:/home/speech
+    tmpfs:
+      - /tmp:size=128m,mode=1777,noexec,nosuid,nodev
+    mem_limit: 3g
+    pids_limit: 128
 
   engine:
     <<: *service
@@ -65,3 +81,4 @@ services:
 
 volumes:
   models:
+  speech-cache:
