@@ -1,6 +1,6 @@
-fastapi==0.121.3
-uvicorn==0.38.0
-python-multipart==0.0.22
+fastapi==0.170.9
+uvicorn==0.58.0
+python-multipart==0.0.37
 tinyasr-speakers==0.1.0
 tinyasr-kit==0.1.0
 faster-whisper==1.2.1
