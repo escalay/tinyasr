@@ -21,7 +21,7 @@ describe('Standalone setup', () => {
     expect(manifest.name).toBe('TinyASR Stack')
     const spec = await (await app.request(base + '/openapi.json')).json()
     expect(spec.info.title).toBe('TinyASR Stack')
-    expect(spec.components.schemas.Recording.properties.model.enum).toEqual(['tinyasr', 'whisper-1'])
+    expect(spec.components.schemas.Recording.properties.model.enum).toEqual(['tinyasr', 'whisper-1', 'whisper-small'])
   })
 
   it('opens the recorder and API without a sign-in on loopback', async () => {

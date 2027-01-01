@@ -19,23 +19,32 @@ assert.equal(spec.info.title, 'TinyASR Stack')
 assert.ok(spec.paths['/v1/audio/transcriptions'].post)
 assert.deepEqual(spec.security, [])
 
+assert.equal((await (await check('/v1/models/whisper-small')).json()).id, 'whisper-small')
 const file = process.argv[2]
 const audio = file ? new Blob([new Uint8Array(await readFile(file))]) : wav([new Float32Array(16000)], 16000)
 const form = new FormData()
 form.set('file', audio, file ? basename(file) : 'silence.wav')
-form.set('model', 'tinyasr')
-form.set('language', 'en')
-form.set('stream', 'true')
-const response = await check('/v1/audio/transcriptions', { body: form, method: 'POST', headers: { origin: base } })
-assert.match(response.headers.get('content-type') ?? '', /^text\/event-stream/)
-const events = (await response.text())
-  .split(/\r?\n/)
-  .filter((line) => line.startsWith('data:'))
-  .map((line) => JSON.parse(line.slice(5)))
-assert.equal(events.at(-1)?.type, 'transcript.text.done')
-assert.equal(typeof events.at(-1).text, 'string')
-if (file) {
-  assert.ok(events.some((event) => event.type === 'transcript.text.delta'))
-  assert.ok(events.at(-1).text.trim())
+for (const model of ['tinyasr', 'whisper-small']) {
+  form.set('model', model)
+  if (model === 'whisper-small') form.set('diarize', 'true')
+  form.set('language', 'en')
+  form.set('stream', 'true')
+  const response = await check('/v1/audio/transcriptions', {
+    body: form,
+    method: 'POST',
+    headers: { origin: base },
+    signal: AbortSignal.timeout(240000),
+  })
+  assert.match(response.headers.get('content-type') ?? '', /^text\/event-stream/)
+  const events = (await response.text())
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('data:'))
+    .map((line) => JSON.parse(line.slice(5)))
+  assert.equal(events.at(-1)?.type, 'transcript.text.done')
+  assert.equal(typeof events.at(-1).text, 'string')
+  if (file) {
+    assert.ok(events.some((event) => event.type === 'transcript.text.delta'))
+    assert.ok(events.at(-1).text.trim())
+  }
+  console.log(model, 'transcription passed. Stream events:', events.length)
 }
-console.log('App, docs, models and transcription passed. Stream events:', events.length)

@@ -18,7 +18,8 @@ export const configOf = (env: NodeJS.ProcessEnv) => {
   const mode = env.AUTH_MODE ?? 'local'
   const site = serviceOrigin('PUBLIC_ORIGIN', env.PUBLIC_ORIGIN || 'http://localhost:8080')
   const engine = serviceOrigin('TINYASR_URL', env.TINYASR_URL || 'http://127.0.0.1:9000')
-  const speech = { baseUrl: engine.origin, key: env.TINYASR_API_KEY || undefined }
+  const workerUrl = env.SPEECH_WORKER_URL ? serviceOrigin('SPEECH_WORKER_URL', env.SPEECH_WORKER_URL).origin : undefined
+  const speech = { baseUrl: engine.origin, workerUrl, key: env.TINYASR_API_KEY || undefined }
   const team = env.ACCESS_TEAM?.trim()
   const audience = env.ACCESS_AUD?.trim()
   if (mode === 'local') {

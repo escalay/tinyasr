@@ -31,17 +31,17 @@ export const phrases = (rate: number, send: (clip: Clip) => void) => {
     }
 
     if (!talking) {
-      if (frames.length > 5) {
+      if (frames.length > 8) {
         frames.shift()
         levels.shift()
       }
     } else if (silence >= 11) {
       finish()
     } else if (frames.length >= 240) {
-      // Continuous speech still gets a boundary at the quietest recent frame.
       const tail = levels.slice(-40)
-      finish(levels.length - tail.length + tail.indexOf(Math.min(...tail)) + 1)
-    } else if (frames.length % 26 === 0 && silence < 4) {
+      const gap = tail.map((level, i) => level + (tail[i - 1] ?? level) + (tail[i + 1] ?? level))
+      finish(levels.length - tail.length + gap.indexOf(Math.min(...gap)) + 1)
+    } else if (frames.length % 20 === 0 && silence < 4) {
       send({ audio: wav(frames, rate), final: false })
     }
     return level

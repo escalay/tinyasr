@@ -10,6 +10,11 @@
 
 ## Speech recognition
 
+The worker runs [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with
+[Whisper Small](https://huggingface.co/Systran/faster-whisper-small). Speaker labels use
+[tinyasr-speakers](https://pypi.org/project/tinyasr-speakers/), which uses sherpa-onnx,
+pyannote segmentation and WeSpeaker CAM++. The worker retrieves the model files on demand.
+
 Docker Compose pulls [TinyASR Service 0.1.0](https://github.com/ahmetoner/tinyasr-service/releases/tag/0.1.0)
 as a separate image. The service and [tinyasr-kit](https://github.com/ahmetoner/tinyasr-kit) use the MIT license.
 They use PyAV and FFmpeg for media decoding. See the [service documentation](https://github.com/ahmetoner/tinyasr-service#license)

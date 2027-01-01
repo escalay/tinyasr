@@ -1,5 +1,6 @@
 export type Language = 'auto' | 'en' | 'ar' | 'de'
 export type Result = { text: string; seconds: number }
+export type Recognition = { model: 'tinyasr' | 'whisper-small'; speakers: boolean }
 export const maxFileBytes = 8 * 1024 * 1024 - 1024
 
 type Event =
@@ -48,11 +49,13 @@ export const transcribe = async (
   language: Language,
   signal: AbortSignal,
   draft: (text: string) => void,
+  options: Recognition = { model: 'tinyasr', speakers: false },
 ) => {
   if (audio.size === 0) throw new Error('The selected file is empty.')
   if (audio.size > maxFileBytes) throw new Error('Select a recording smaller than 8 MB.')
   const form = new FormData()
-  form.set('model', 'tinyasr')
+  form.set('model', options.model)
+  if (options.speakers) form.set('diarize', 'true')
   form.set('stream', 'true')
   if (language !== 'auto') form.set('language', language)
   form.set('file', audio, audio instanceof File ? audio.name : 'microphone.wav')
@@ -61,7 +64,10 @@ export const transcribe = async (
     body: form,
     credentials: 'same-origin',
     redirect: 'manual',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(240000)]),
+    signal: AbortSignal.any([
+      signal,
+      AbortSignal.timeout(options.speakers || options.model === 'whisper-small' ? 600000 : 240000),
+    ]),
   })
   if ([0, 401, 403].includes(response.status))
     throw new Error('Your session expired. Copy any text you need and reload to sign in.')

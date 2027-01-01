@@ -47,6 +47,11 @@ const App = () => {
     error,
     language,
     setLanguage,
+    model,
+    setModel,
+    speakers,
+    setSpeakers,
+    advanced,
     start,
     stop,
     clear,
@@ -60,7 +65,11 @@ const App = () => {
   const copied = copyResult?.value === transcript && copyResult.ok
   const copyError = copyResult?.value === transcript && !copyResult.ok
   const [dragging, setDragging] = useState(false)
-  const count = transcript.trim().split(/\s+/).filter(Boolean).length
+  const count = transcript
+    .replace(/^(Speaker \d+|Unknown): /gm, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length
   const recording = mode === 'recording'
   const upload = useEffectEvent((recording: File) => {
     if (!busy) void start(recording)
@@ -157,6 +166,39 @@ const App = () => {
           </div>
         </div>
 
+        <div className="options">
+          <div className="flex items-center gap-2">
+            <label htmlFor="engine">Final transcript</label>
+            <div className="languages">
+              <select
+                id="engine"
+                name="engine"
+                disabled={busy}
+                value={model}
+                onChange={(event) => setModel(event.target.value === 'whisper-small' ? 'whisper-small' : 'tinyasr')}
+              >
+                <option value="tinyasr">TinyASR</option>
+                <option value="whisper-small">Whisper Small</option>
+              </select>
+              <ChevronDownIcon />
+            </div>
+          </div>
+          <label className="flex items-center gap-2">
+            <input
+              name="speakers"
+              type="checkbox"
+              checked={speakers}
+              disabled={busy}
+              onChange={(event) => setSpeakers(event.target.checked)}
+            />
+            Label speakers
+          </label>
+        </div>
+        <p className="hint">
+          {advanced
+            ? 'TinyASR drafts live. The final pass runs after Stop. Recording stops at four minutes. Files can be up to ten minutes.'
+            : 'Fast drafts while you speak. Short recordings get a final pass when you stop.'}
+        </p>
         <section className="recorder" aria-label="Recording controls" data-busy={busy} data-drag={dragging}>
           <div className="flex items-center justify-between gap-3">
             <output className="state flex min-w-0 items-center gap-2.5">

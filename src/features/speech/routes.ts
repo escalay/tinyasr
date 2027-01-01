@@ -3,7 +3,7 @@ import { problemResponses } from '../../kit/index.js'
 
 export const speechPath = '/v1/audio/transcriptions'
 const language = z.enum(['en', 'ar', 'de'])
-const modelId = z.enum(['tinyasr', 'whisper-1'])
+const modelId = z.enum(['tinyasr', 'whisper-1', 'whisper-small'])
 const exampleModel = { id: 'tinyasr', object: 'model', created: 0, owned_by: 'tinyasr-service' }
 const model = z
   .object({
@@ -24,8 +24,20 @@ const transcript = z
     task: z.literal('transcribe').optional(),
     language: z.string().optional(),
     duration: z.number().optional(),
-    segments: z.array(z.object({ id: z.number(), start: z.number(), end: z.number(), text: z.string() })).optional(),
-    words: z.array(z.object({ word: z.string(), start: z.number(), end: z.number() })).optional(),
+    segments: z
+      .array(
+        z.object({
+          id: z.number(),
+          start: z.number(),
+          end: z.number(),
+          text: z.string(),
+          speaker: z.string().optional(),
+        }),
+      )
+      .optional(),
+    words: z
+      .array(z.object({ word: z.string(), start: z.number(), end: z.number(), speaker: z.string().optional() }))
+      .optional(),
   })
   .openapi('Transcript', {
     description: 'The transcript and duration. Verbose JSON adds language and timings in seconds.',
@@ -41,7 +53,7 @@ const upload = z
         description: 'Upload an audio or video file. The multipart request must fit in 8 MiB.',
       }),
     model: modelId.openapi({
-      description: 'Use tinyasr. The whisper-1 alias runs the same engine.',
+      description: 'Use tinyasr or its whisper-1 alias for speed, or whisper-small for a local Whisper pass.',
       example: 'tinyasr',
     }),
     language: language.optional().describe('English (en), Arabic (ar) or German (de). Omit to detect one language.'),
@@ -59,6 +71,15 @@ const upload = z
       .array(language)
       .optional()
       .describe('Restrict detection to these languages when language is omitted.'),
+    diarize: z
+      .enum(['true', 'false'])
+      .optional()
+      .describe('Label local speaker turns after processing the full recording.'),
+    num_speakers: z
+      .string()
+      .regex(/^(?:[1-9]|1[0-2])$/)
+      .optional()
+      .describe('Known speaker count (1–12), requires diarize=true.'),
     stream: z.enum(['true', 'false']).optional().openapi({
       description: 'Receive server-sent events after the file uploads. Defaults to false.',
       default: 'false',
@@ -98,7 +119,7 @@ export const listModels = createRoute({
   operationId: 'listModels',
   tags: ['Models'],
   summary: 'List models',
-  description: 'List the model names accepted by this server. Both names use TinyASR.',
+  description: 'List the available local engines. The whisper-1 alias uses TinyASR.',
   responses: {
     200: { description: 'Model names.', content: { 'application/json': { schema: models } } },
     ...problemResponses(401, 403, 503),

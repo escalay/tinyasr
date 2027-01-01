@@ -15,6 +15,7 @@ docker compose -f compose.yaml -f compose.ghcr.yaml up --pull always --no-build 
 This uses `ghcr.io/escalay/tinyasr-stack:latest` for Linux AMD64 or ARM64. For repeatable deployments,
 set `TINYASR_IMAGE` to `ghcr.io/escalay/tinyasr-stack@sha256:<index-digest>` from the
 [image release summary](https://github.com/escalay/tinyasr-stack/actions/workflows/image-release.yml).
+Pin `SPEECH_WORKER_IMAGE` to the worker digest from the same run. Its rolling tag is `worker-latest`.
 Use the same two `-f` arguments for updates and shutdown.
 
 If you renamed an existing checkout, keep the old Compose project name with `COMPOSE_PROJECT_NAME=tinyasr`
@@ -64,18 +65,24 @@ reverse proxy, allow 8 MiB multipart requests and disable response buffering for
 
 ## Operations
 
-The app and engine use read-only root filesystems. The engine caches language packs, language detection,
+Compose sets `SPEECH_WORKER_URL=http://worker:9010`. Keep that port internal. The worker shares the
+optional API key, runs one job at a time and uses a separate 3 GiB memory limit. Its first use downloads
+about 486 MB for Whisper Small or 31 MB for speaker detection, plus the required TinyASR pack for
+TinyASR speaker mode. The `speech-cache` volume persists these files. If a proxy buffers responses,
+disable buffering for streaming and allow enough time for model loading and CPU inference.
+
+The services use read-only root filesystems. The engine caches language packs, language detection,
 voice activity detection and paragraph models under `/root/.cache/tinyasr` in the `models` volume.
 The default limits are 512 MiB for the app, 2 GiB for the engine and four simultaneous recognition requests.
 The engine uses the English, Arabic and German packs. The UI and request validation expose those languages.
 
 ```sh
 docker compose ps
-docker compose logs --tail 60 engine app
+docker compose logs --tail 60 engine worker app
 curl -fsS http://localhost:8080/api/health
 ```
 
-The HTTP health route checks the app. Compose checks the engine independently. To exercise both containers,
+The HTTP health route checks the app. Compose checks both inference services independently. To exercise all three,
 run the [smoke check](../CONTRIBUTING.md#test-the-stack). To update a checkout with no local edits,
 run `git pull --ff-only` and repeat the Compose start command.
 
